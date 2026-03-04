@@ -53,11 +53,11 @@ The implementation is intentionally focused and lightweight to stay within the s
 #### Responsibilities
 
 - **EcfrIngestionService**
-  - Fetch eCFR regulatory content for a given snapshot date.
-  - Group text by agency code.
+  - Fetch eCFR regulatory metadata and content for a given snapshot date.[web:2][web:10]
+  - Group text by agency (using `short_name` from `/admin/v1/agencies.json` as the code).
   - Compute metrics:
     - Total word count per agency
-    - Section count per agency
+    - Section count per agency (heuristic)
     - Checksum (SHA‑256 of concatenated text)
     - Regulatory density = words / sections
   - Persist per‑agency snapshots (and optionally history).
@@ -69,11 +69,11 @@ The implementation is intentionally focused and lightweight to stay within the s
     - Agency detail view (summary + history).
 
 - **AgencyController (REST)**
-  - `/api/admin/ingest` – trigger ingestion for a date.
-  - `/api/agencies` – list all agencies with latest metrics.
-  - `/api/agencies/{id}` – detail view as JSON.
-  - `/api/agencies/{id}/metrics` – history over time.
-  - `/api/agencies/{id}/snapshot/latest` – latest metrics only.
+  - `POST /api/admin/ingest` – trigger ingestion for a date.
+  - `GET /api/agencies` – list all agencies with latest metrics.
+  - `GET /api/agencies/{id}` – detail view as JSON.
+  - `GET /api/agencies/{id}/metrics` – history over time.
+  - `GET /api/agencies/{id}/snapshot/latest` – latest metrics only.
 
 ### Frontend (UI)
 
@@ -97,7 +97,35 @@ Pages:
     - Latest metrics
     - Line chart of historical word count per snapshot.
 
+
+
+IMPORTANT: Ingesting data with Postman (this brings data to the application):
+- The system does not automatically ingest data on startup. You must trigger ingestion manually via the admin API.
+   - Endpoint
+   - Method: POST
+      - URL: http://localhost:8080/api/admin/ingest?snapshotDate=YYYY-MM-DD
+      - Example: http://localhost:8080/api/admin/ingest?snapshotDate=2025-12-31
+
+In Postman, try:
+  - Endpoint
+  - Method: GET
+  - URL: http://localhost:8080/api/agencies/1
+  - URL: http://localhost:8080/api/agencies
+  - URL: http://localhost:8080/api/agencies/1/snapshot/latest
+  - URL: http://localhost:8080/api/agencies/1/metrics?from=2020-01-01&to=2026-01-01
+
+Browser, access your UI:
+  - http://localhost:8080
+
+Browser, access agencies data:
+  - https://www.ecfr.gov/api/admin/v1/agencies.json
+  - https://www.ecfr.gov/api/search/v1/results?query=Administrative%20Conference%20of%20the%20United%20States
+
+
 ---
+
+
+
 
 ## 3. Project structure
 
@@ -141,3 +169,6 @@ ecfr-metrics/
 │           ├── EcfrMetricsApplicationTests.java
 │           ├── service/AgencyServiceTests.java
 │           └── controller/AgencyControllerTests.java
+
+
+
