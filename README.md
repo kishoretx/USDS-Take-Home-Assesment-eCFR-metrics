@@ -1,0 +1,143 @@
+# eCFR Agency Metrics Explorer
+
+This project is a Spring Boot application that downloads and analyzes U.S. eCFR (Code of Federal Regulations) data by agency.[file:1] It exposes REST APIs and a simple web UI to view:
+
+- Word count per agency
+- Historical changes over time
+- A checksum per agency
+- A custom **regulatory density** metric (words per section)
+
+It is designed as a response to the **USDS Software Engineering Take-Home Assessment**.[file:1]
+
+---
+
+## 1. Problem and approach
+
+### Goal
+
+The assessment asks for a system that can:
+
+1. Download current eCFR data and store it server‑side.[file:1]
+2. Provide APIs that retrieve the stored data.[file:1]
+3. Provide a UI to analyze:
+  - Word count per agency
+  - Historical changes over time
+  - A checksum per agency
+  - At least one additional custom metric[file:1]
+
+### High-level approach
+
+- Use the public eCFR / related APIs as the data source.[web:2][web:11]
+- Build a Spring Boot backend with:
+  - Ingestion service to fetch eCFR data and compute metrics.
+  - JPA entities to store agencies and snapshot metrics.
+  - REST APIs for programmatic access.
+- Build a simple Thymeleaf + Bootstrap UI:
+  - List all agencies with metrics.
+  - Show a per‑agency detail page with a historical chart.
+
+The implementation is intentionally focused and lightweight to stay within the suggested size and complexity constraints.[file:1]
+
+---
+
+## 2. Architecture overview
+
+### Backend
+
+- **Framework:** Spring Boot 3 (REST + Thymeleaf)[web:36][web:37]
+- **Language:** Java 17
+- **Persistence:** Spring Data JPA
+- **Database:** H2 (default; can be switched to Postgres)
+- **External HTTP client:** `RestTemplate`
+
+#### Responsibilities
+
+- **EcfrIngestionService**
+  - Fetch eCFR regulatory content for a given snapshot date.
+  - Group text by agency code.
+  - Compute metrics:
+    - Total word count per agency
+    - Section count per agency
+    - Checksum (SHA‑256 of concatenated text)
+    - Regulatory density = words / sections
+  - Persist per‑agency snapshots (and optionally history).
+
+- **AgencyService**
+  - Read stored data.
+  - Build DTOs for:
+    - Agency summaries (latest metrics per agency).
+    - Agency detail view (summary + history).
+
+- **AgencyController (REST)**
+  - `/api/admin/ingest` – trigger ingestion for a date.
+  - `/api/agencies` – list all agencies with latest metrics.
+  - `/api/agencies/{id}` – detail view as JSON.
+  - `/api/agencies/{id}/metrics` – history over time.
+  - `/api/agencies/{id}/snapshot/latest` – latest metrics only.
+
+### Frontend (UI)
+
+- **Template engine:** Thymeleaf
+- **Styling:** Bootstrap via CDN
+- **Charting:** Chart.js via CDN
+- **Controllers:**
+  - `AgencyPageController` – serves HTML pages using Thymeleaf.
+
+Pages:
+
+- `GET /`
+  - Table of agencies with:
+    - Name
+    - Word count
+    - Section count
+    - Regulatory density
+    - Checksum
+- `GET /agencies/{id}`
+  - Agency detail:
+    - Latest metrics
+    - Line chart of historical word count per snapshot.
+
+---
+
+## 3. Project structure
+
+Standard Maven + Spring Boot layout.[web:19][web:20][web:23]
+
+```text
+ecfr-metrics/
+├── pom.xml
+├── README.md
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── gov/usds/ecfrmetrics
+│   │   │       ├── EcfrMetricsApplication.java
+│   │   │       ├── controller
+│   │   │       │   ├── AgencyController.java         # REST API
+│   │   │       │   └── AgencyPageController.java     # Thymeleaf UI
+│   │   │       ├── service
+│   │   │       │   ├── AgencyService.java
+│   │   │       │   └── EcfrIngestionService.java
+│   │   │       ├── model
+│   │   │       │   ├── Agency.java
+│   │   │       │   ├── AgencySnapshot.java
+│   │   │       │   └── AgencyHistoryPoint.java
+│   │   │       ├── repository
+│   │   │       │   ├── AgencyRepository.java
+│   │   │       │   ├── AgencySnapshotRepository.java
+│   │   │       │   └── AgencyHistoryPointRepository.java
+│   │   │       └── dto
+│   │   │           ├── AgencySummaryDto.java
+│   │   │           ├── AgencyHistoryPointDto.java
+│   │   │           └── AgencyDetailViewDto.java
+│   │   └── resources
+│   │       ├── application.yml
+│   │       ├── templates
+│   │       │   ├── agencies.html                     # list view
+│   │       │   └── agency-detail.html                # detail + chart
+│   │       └── static                                # optional CSS/JS
+│   └── test
+│       └── java/gov/usds/ecfrmetrics
+│           ├── EcfrMetricsApplicationTests.java
+│           ├── service/AgencyServiceTests.java
+│           └── controller/AgencyControllerTests.java
