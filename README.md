@@ -105,6 +105,11 @@ IMPORTANT: Ingesting data with Postman (this brings data to the application):
    - Method: POST
       - URL: http://localhost:8080/api/admin/ingest?snapshotDate=YYYY-MM-DD
       - Example: http://localhost:8080/api/admin/ingest?snapshotDate=2025-12-31
+   
+  - OR, use curl command to trigger ingestion:
+    ```bash
+    curl -X POST "http://localhost:8080/api/admin/ingest?snapshotDate=2025-12-31"
+    ```
 
 In Postman, try:
   - Endpoint
