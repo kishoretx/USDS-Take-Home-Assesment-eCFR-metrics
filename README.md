@@ -124,8 +124,13 @@ Browser, access agencies data:
 
 ---
 
+## 4. API documentation
 
+Swagger UI:
 
+  - http://localhost:8080/swagger-ui.html
+
+---
 
 ## 3. Project structure
 

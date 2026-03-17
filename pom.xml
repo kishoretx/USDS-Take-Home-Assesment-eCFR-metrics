@@ -6,10 +6,10 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>gov.usds</groupId>
-	<artifactId>ecfr-metrics</artifactId>
+	<artifactId>USDS-Take-Home-Assesment-eCFR-metrics</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>eCFR Agency Metrics Explorer</name>
-	<description>Spring Boot app  Kishore-Kumar-Take-Home-Assessment</description>
+	<description>Spring Boot app  USDS-Take-Home-Assesment-ecfr-metrics</description>
 	<packaging>jar</packaging>
 
 	<parent>
@@ -65,6 +65,13 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
+		</dependency>
+
+		<!-- OpenAPI (Swagger) documentation -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.5.0</version>
 		</dependency>
 
 		<!-- Test -->
